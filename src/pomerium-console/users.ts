@@ -400,10 +400,6 @@ export interface PomeriumSession {
      */
     user?: PomeriumSession_User;
     /**
-     * @generated from protobuf field: repeated pomerium.dashboard.PomeriumSession.Group groups = 3
-     */
-    groups: PomeriumSession_Group[];
-    /**
      * @generated from protobuf field: string issuer = 4
      */
     issuer: string;
@@ -423,12 +419,6 @@ export interface PomeriumSession {
      * @generated from protobuf field: repeated string audience = 7
      */
     audience: string[];
-    /**
-     * @generated from protobuf field: map<string, google.protobuf.ListValue> claims = 8
-     */
-    claims: {
-        [key: string]: ListValue;
-    };
 }
 /**
  * @generated from protobuf message pomerium.dashboard.PomeriumSession.Group
@@ -512,9 +502,19 @@ export interface GetPomeriumSessionResponse {
      */
     session?: PomeriumSession;
     /**
-     * @generated from protobuf field: repeated pomerium.dashboard.PomeriumSession associated_sessions = 2
+     * the directory groups of the session's user
+     *
+     * @generated from protobuf field: repeated pomerium.dashboard.PomeriumSession.Group groups = 3
      */
-    associatedSessions: PomeriumSession[];
+    groups: PomeriumSession_Group[];
+    /**
+     * the session's identity provider claims
+     *
+     * @generated from protobuf field: map<string, google.protobuf.ListValue> claims = 4
+     */
+    claims: {
+        [key: string]: ListValue;
+    };
 }
 /**
  * ListPomeriumSessionsRequest specifies the sessions to list
@@ -1947,22 +1947,18 @@ class PomeriumSession$Type extends MessageType<PomeriumSession> {
         super("pomerium.dashboard.PomeriumSession", [
             { no: 1, name: "id", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
             { no: 2, name: "user", kind: "message", T: () => PomeriumSession_User },
-            { no: 3, name: "groups", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => PomeriumSession_Group },
             { no: 4, name: "issuer", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
             { no: 9, name: "accessed_at", kind: "message", T: () => Timestamp },
             { no: 5, name: "issued_at", kind: "message", T: () => Timestamp },
             { no: 6, name: "expires_at", kind: "message", T: () => Timestamp },
-            { no: 7, name: "audience", kind: "scalar", repeat: 2 /*RepeatType.UNPACKED*/, T: 9 /*ScalarType.STRING*/ },
-            { no: 8, name: "claims", kind: "map", K: 9 /*ScalarType.STRING*/, V: { kind: "message", T: () => ListValue } }
+            { no: 7, name: "audience", kind: "scalar", repeat: 2 /*RepeatType.UNPACKED*/, T: 9 /*ScalarType.STRING*/ }
         ]);
     }
     create(value?: PartialMessage<PomeriumSession>): PomeriumSession {
         const message = globalThis.Object.create((this.messagePrototype!));
         message.id = "";
-        message.groups = [];
         message.issuer = "";
         message.audience = [];
-        message.claims = {};
         if (value !== undefined)
             reflectionMergePartial<PomeriumSession>(this, message, value);
         return message;
@@ -1977,9 +1973,6 @@ class PomeriumSession$Type extends MessageType<PomeriumSession> {
                     break;
                 case /* pomerium.dashboard.PomeriumSession.User user */ 2:
                     message.user = PomeriumSession_User.internalBinaryRead(reader, reader.uint32(), options, message.user);
-                    break;
-                case /* repeated pomerium.dashboard.PomeriumSession.Group groups */ 3:
-                    message.groups.push(PomeriumSession_Group.internalBinaryRead(reader, reader.uint32(), options));
                     break;
                 case /* string issuer */ 4:
                     message.issuer = reader.string();
@@ -1996,9 +1989,6 @@ class PomeriumSession$Type extends MessageType<PomeriumSession> {
                 case /* repeated string audience */ 7:
                     message.audience.push(reader.string());
                     break;
-                case /* map<string, google.protobuf.ListValue> claims */ 8:
-                    this.binaryReadMap8(message.claims, reader, options);
-                    break;
                 default:
                     let u = options.readUnknownField;
                     if (u === "throw")
@@ -2010,22 +2000,6 @@ class PomeriumSession$Type extends MessageType<PomeriumSession> {
         }
         return message;
     }
-    private binaryReadMap8(map: PomeriumSession["claims"], reader: IBinaryReader, options: BinaryReadOptions): void {
-        let len = reader.uint32(), end = reader.pos + len, key: keyof PomeriumSession["claims"] | undefined, val: PomeriumSession["claims"][any] | undefined;
-        while (reader.pos < end) {
-            let [fieldNo, wireType] = reader.tag();
-            switch (fieldNo) {
-                case 1:
-                    key = reader.string();
-                    break;
-                case 2:
-                    val = ListValue.internalBinaryRead(reader, reader.uint32(), options);
-                    break;
-                default: throw new globalThis.Error("unknown map entry field for pomerium.dashboard.PomeriumSession.claims");
-            }
-        }
-        map[key ?? ""] = val ?? ListValue.create();
-    }
     internalBinaryWrite(message: PomeriumSession, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
         /* string id = 1; */
         if (message.id !== "")
@@ -2033,9 +2007,6 @@ class PomeriumSession$Type extends MessageType<PomeriumSession> {
         /* pomerium.dashboard.PomeriumSession.User user = 2; */
         if (message.user)
             PomeriumSession_User.internalBinaryWrite(message.user, writer.tag(2, WireType.LengthDelimited).fork(), options).join();
-        /* repeated pomerium.dashboard.PomeriumSession.Group groups = 3; */
-        for (let i = 0; i < message.groups.length; i++)
-            PomeriumSession_Group.internalBinaryWrite(message.groups[i], writer.tag(3, WireType.LengthDelimited).fork(), options).join();
         /* string issuer = 4; */
         if (message.issuer !== "")
             writer.tag(4, WireType.LengthDelimited).string(message.issuer);
@@ -2048,13 +2019,6 @@ class PomeriumSession$Type extends MessageType<PomeriumSession> {
         /* repeated string audience = 7; */
         for (let i = 0; i < message.audience.length; i++)
             writer.tag(7, WireType.LengthDelimited).string(message.audience[i]);
-        /* map<string, google.protobuf.ListValue> claims = 8; */
-        for (let k of globalThis.Object.keys(message.claims)) {
-            writer.tag(8, WireType.LengthDelimited).fork().tag(1, WireType.LengthDelimited).string(k);
-            writer.tag(2, WireType.LengthDelimited).fork();
-            ListValue.internalBinaryWrite(message.claims[k], writer, options);
-            writer.join().join();
-        }
         /* google.protobuf.Timestamp accessed_at = 9; */
         if (message.accessedAt)
             Timestamp.internalBinaryWrite(message.accessedAt, writer.tag(9, WireType.LengthDelimited).fork(), options).join();
@@ -2352,12 +2316,14 @@ class GetPomeriumSessionResponse$Type extends MessageType<GetPomeriumSessionResp
     constructor() {
         super("pomerium.dashboard.GetPomeriumSessionResponse", [
             { no: 1, name: "session", kind: "message", T: () => PomeriumSession },
-            { no: 2, name: "associated_sessions", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => PomeriumSession }
+            { no: 3, name: "groups", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => PomeriumSession_Group },
+            { no: 4, name: "claims", kind: "map", K: 9 /*ScalarType.STRING*/, V: { kind: "message", T: () => ListValue } }
         ]);
     }
     create(value?: PartialMessage<GetPomeriumSessionResponse>): GetPomeriumSessionResponse {
         const message = globalThis.Object.create((this.messagePrototype!));
-        message.associatedSessions = [];
+        message.groups = [];
+        message.claims = {};
         if (value !== undefined)
             reflectionMergePartial<GetPomeriumSessionResponse>(this, message, value);
         return message;
@@ -2370,8 +2336,11 @@ class GetPomeriumSessionResponse$Type extends MessageType<GetPomeriumSessionResp
                 case /* pomerium.dashboard.PomeriumSession session */ 1:
                     message.session = PomeriumSession.internalBinaryRead(reader, reader.uint32(), options, message.session);
                     break;
-                case /* repeated pomerium.dashboard.PomeriumSession associated_sessions */ 2:
-                    message.associatedSessions.push(PomeriumSession.internalBinaryRead(reader, reader.uint32(), options));
+                case /* repeated pomerium.dashboard.PomeriumSession.Group groups */ 3:
+                    message.groups.push(PomeriumSession_Group.internalBinaryRead(reader, reader.uint32(), options));
+                    break;
+                case /* map<string, google.protobuf.ListValue> claims */ 4:
+                    this.binaryReadMap4(message.claims, reader, options);
                     break;
                 default:
                     let u = options.readUnknownField;
@@ -2384,13 +2353,36 @@ class GetPomeriumSessionResponse$Type extends MessageType<GetPomeriumSessionResp
         }
         return message;
     }
+    private binaryReadMap4(map: GetPomeriumSessionResponse["claims"], reader: IBinaryReader, options: BinaryReadOptions): void {
+        let len = reader.uint32(), end = reader.pos + len, key: keyof GetPomeriumSessionResponse["claims"] | undefined, val: GetPomeriumSessionResponse["claims"][any] | undefined;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case 1:
+                    key = reader.string();
+                    break;
+                case 2:
+                    val = ListValue.internalBinaryRead(reader, reader.uint32(), options);
+                    break;
+                default: throw new globalThis.Error("unknown map entry field for pomerium.dashboard.GetPomeriumSessionResponse.claims");
+            }
+        }
+        map[key ?? ""] = val ?? ListValue.create();
+    }
     internalBinaryWrite(message: GetPomeriumSessionResponse, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
         /* pomerium.dashboard.PomeriumSession session = 1; */
         if (message.session)
             PomeriumSession.internalBinaryWrite(message.session, writer.tag(1, WireType.LengthDelimited).fork(), options).join();
-        /* repeated pomerium.dashboard.PomeriumSession associated_sessions = 2; */
-        for (let i = 0; i < message.associatedSessions.length; i++)
-            PomeriumSession.internalBinaryWrite(message.associatedSessions[i], writer.tag(2, WireType.LengthDelimited).fork(), options).join();
+        /* repeated pomerium.dashboard.PomeriumSession.Group groups = 3; */
+        for (let i = 0; i < message.groups.length; i++)
+            PomeriumSession_Group.internalBinaryWrite(message.groups[i], writer.tag(3, WireType.LengthDelimited).fork(), options).join();
+        /* map<string, google.protobuf.ListValue> claims = 4; */
+        for (let k of globalThis.Object.keys(message.claims)) {
+            writer.tag(4, WireType.LengthDelimited).fork().tag(1, WireType.LengthDelimited).string(k);
+            writer.tag(2, WireType.LengthDelimited).fork();
+            ListValue.internalBinaryWrite(message.claims[k], writer, options);
+            writer.join().join();
+        }
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
