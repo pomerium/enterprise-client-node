@@ -1,6 +1,6 @@
 {
   "name": "@pomerium/enterprise-client-node",
-  "version": "0.32.1",
+  "version": "0.33.0",
   "description": "NodeJS client for the Pomerium Enterprise Console",
   "keywords": [
     "enterprise",
