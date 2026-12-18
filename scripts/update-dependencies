@@ -23,10 +23,10 @@ update-pomerium() {
 update-tools() {
 	pushd "$_project_root"
 
-	require-command asdf
+	require-command mise
 
-	asdf install nodejs latest:22
-	asdf set nodejs latest:22
+	mise upgrade --bump --pin \
+		nodejs@22
 
 	popd
 }
