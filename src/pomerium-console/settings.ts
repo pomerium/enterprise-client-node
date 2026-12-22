@@ -675,6 +675,17 @@ export interface Settings {
      * @generated from protobuf field: optional pomerium.dashboard.OIDCBridge oidc_bridge = 138
      */
     oidcBridge?: OIDCBridge;
+    /**
+     * Reject requests whose URL path contains a semicolon (";"), literal or
+     * percent-encoded ("%3B"), with a 400 status. Some upstreams, such as Java
+     * servlet containers, treat ";" as the start of a path parameter and remove
+     * it before resolving the path, so the path they serve can differ from the
+     * path Pomerium used to select the route and evaluate policy. Defaults to
+     * true.
+     *
+     * @generated from protobuf field: optional bool reject_path_semicolons = 139
+     */
+    rejectPathSemicolons?: boolean;
 }
 /**
  * @generated from protobuf message pomerium.dashboard.Settings.Certificate
@@ -1533,7 +1544,8 @@ class Settings$Type extends MessageType<Settings> {
             { no: 134, name: "identity_providers", kind: "map", K: 9 /*ScalarType.STRING*/, V: { kind: "message", T: () => IdentityProvider } },
             { no: 135, name: "readonly_console_audiences", kind: "message", T: () => Settings_StringList },
             { no: 137, name: "license_type", kind: "enum", opt: true, T: () => ["pomerium.dashboard.LicenseType", LicenseType, "LICENSE_TYPE_"] },
-            { no: 138, name: "oidc_bridge", kind: "message", T: () => OIDCBridge }
+            { no: 138, name: "oidc_bridge", kind: "message", T: () => OIDCBridge },
+            { no: 139, name: "reject_path_semicolons", kind: "scalar", opt: true, T: 8 /*ScalarType.BOOL*/ }
         ]);
     }
     create(value?: PartialMessage<Settings>): Settings {
@@ -1911,6 +1923,9 @@ class Settings$Type extends MessageType<Settings> {
                     break;
                 case /* optional pomerium.dashboard.OIDCBridge oidc_bridge */ 138:
                     message.oidcBridge = OIDCBridge.internalBinaryRead(reader, reader.uint32(), options, message.oidcBridge);
+                    break;
+                case /* optional bool reject_path_semicolons */ 139:
+                    message.rejectPathSemicolons = reader.bool();
                     break;
                 default:
                     let u = options.readUnknownField;
@@ -2346,6 +2361,9 @@ class Settings$Type extends MessageType<Settings> {
         /* optional pomerium.dashboard.OIDCBridge oidc_bridge = 138; */
         if (message.oidcBridge)
             OIDCBridge.internalBinaryWrite(message.oidcBridge, writer.tag(138, WireType.LengthDelimited).fork(), options).join();
+        /* optional bool reject_path_semicolons = 139; */
+        if (message.rejectPathSemicolons !== undefined)
+            writer.tag(139, WireType.Varint).bool(message.rejectPathSemicolons);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
